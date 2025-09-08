@@ -6,9 +6,7 @@ import org.parnassolutions.songlibrarybiatech.dto.request.GenreRequest;
 import org.parnassolutions.songlibrarybiatech.dto.request.GenreUpdateRequest;
 import org.parnassolutions.songlibrarybiatech.dto.response.GenreResponse;
 import org.parnassolutions.songlibrarybiatech.entity.Genre;
-import org.parnassolutions.songlibrarybiatech.entity.Song;
 import org.parnassolutions.songlibrarybiatech.repository.GenreRepository;
-import org.parnassolutions.songlibrarybiatech.repository.SongRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

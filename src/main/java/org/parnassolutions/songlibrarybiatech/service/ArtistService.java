@@ -7,7 +7,6 @@ import org.parnassolutions.songlibrarybiatech.dto.request.ArtistUpdateRequest;
 import org.parnassolutions.songlibrarybiatech.dto.response.ArtistResponse;
 import org.parnassolutions.songlibrarybiatech.entity.Artist;
 import org.parnassolutions.songlibrarybiatech.repository.ArtistRepository;
-import org.parnassolutions.songlibrarybiatech.repository.SongRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,16 +45,17 @@ public class ArtistService {
         Artist artist = artistRepository.findById(id).orElseThrow(() ->
                 new EntityNotFoundException("Artist with id " + id + " not found"));
 
-        if(request.nickname() != null) {
+        if (request.nickname() != null) {
             artist.setNickname(request.nickname());
         }
 
-        return mapArtistEntityToResponse(artist);
+        Artist artistUpd = artistRepository.save(artist);
+        return mapArtistEntityToResponse(artistUpd);
     }
 
     @Transactional
     public void deleteArtist(Long id) {
-        if(!artistRepository.existsById(id)) {
+        if (!artistRepository.existsById(id)) {
             throw new EntityNotFoundException("Artist with id " + id + " not found");
         }
 
