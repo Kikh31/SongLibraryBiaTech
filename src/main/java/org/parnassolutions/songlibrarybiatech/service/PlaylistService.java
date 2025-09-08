@@ -110,9 +110,10 @@ public class PlaylistService {
         Song song = songRepository.findById(songId).orElseThrow(() ->
                 new EntityNotFoundException("Song with id " + songId + " not found"));
 
-        playlist.getSongs().remove(song);
-
-        playlistRepository.save(playlist);
+        if (playlist.getSongs().contains(song)) {
+            playlist.getSongs().remove(song);
+            playlistRepository.save(playlist);
+        }
     }
 
     private Playlist mapPlaylistRequestToEntity(PlaylistRequest request) {
