@@ -27,7 +27,7 @@ public class User {
     @Column(nullable = false)
     private String password;
 
-    private String profilePictureUrl;
+    private String profilePictureFileName;
 
     @OneToMany(mappedBy = "owner")
     private List<Playlist> playlists = new ArrayList<>();

@@ -8,8 +8,8 @@ public record SongUpdateRequest(
         String title,
         Long artistId,
         Long albumId,
-        String fileUrl,
-        String coverUrl,
+        String fileName,
+        String coverFileName,
         @Size(min = 1)
         List<Long> genresIds
 ) {}

@@ -30,9 +30,9 @@ public class Song {
     @JoinColumn(name = "album_id")
     private Album album;
 
-    private String fileUrl;
+    private String fileName;
 
-    private String coverUrl;
+    private String coverFileName;
 
     @ManyToMany
     @JoinTable(

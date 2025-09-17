@@ -19,6 +19,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PlaylistService playlistService;
     private final PasswordEncoder passwordEncoder;
+    private final FileService fileService;
 
     @Transactional
     public UserResponse createUser(UserRequest request) {
@@ -26,7 +27,7 @@ public class UserService {
         user.setEmail(request.email());
         user.setUsername(request.username());
         user.setPassword(passwordEncoder.encode(request.password()));
-        user.setProfilePictureUrl(request.profilePictureUrl());
+        user.setProfilePictureFileName(request.profilePictureFileName());
 
         User userSaved = userRepository.save(user);
         return mapUserEntityToResponse(userSaved);
@@ -64,8 +65,8 @@ public class UserService {
             user.setPassword(passwordEncoder.encode(request.password()));
         }
 
-        if (request.profilePictureUrl() != null) {
-            user.setProfilePictureUrl(request.profilePictureUrl());
+        if (request.profilePictureFileName() != null) {
+            user.setProfilePictureFileName(request.profilePictureFileName());
         }
 
         User userUpd = userRepository.save(user);
@@ -86,7 +87,7 @@ public class UserService {
                 user.getId(),
                 user.getEmail(),
                 user.getUsername(),
-                user.getProfilePictureUrl(),
+                user.getProfilePictureFileName() != null ? fileService.getImagePresignedUrl(user.getProfilePictureFileName()) : null,
                 user.getPlaylists().stream()
                         .map(playlistService::mapPlaylistEntityToResponse)
                         .toList()

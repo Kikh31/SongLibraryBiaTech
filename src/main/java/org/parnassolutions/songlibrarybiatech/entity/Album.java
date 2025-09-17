@@ -26,7 +26,7 @@ public class Album {
     private Artist artist;
 
     private Integer releaseYear;
-    private String coverUrl;
+    private String coverFileName;
 
     @OneToMany(mappedBy = "album")
     private List<Song> songs = new ArrayList<>();

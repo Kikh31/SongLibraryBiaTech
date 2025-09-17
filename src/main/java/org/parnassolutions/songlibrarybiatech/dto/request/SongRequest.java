@@ -16,9 +16,9 @@ public record SongRequest(
         Long albumId,
 
         @NotBlank
-        String fileUrl,
+        String fileName,
 
-        String coverUrl,
+        String coverFileName,
 
         @NotNull
         @Size(min = 1)

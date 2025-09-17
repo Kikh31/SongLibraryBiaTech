@@ -12,5 +12,5 @@ public record AlbumUpdateRequest(
         @Max(2100)
         Integer releaseYear,
 
-        String coverUrl
+        String coverFileName
 ) {}

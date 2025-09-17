@@ -25,6 +25,7 @@ public class SongService {
     private final ArtistRepository artistRepository;
     private final AlbumRepository albumRepository;
     private final GenreRepository genreRepository;
+    private final FileService fileService;
 
     @Transactional
     public SongResponse createSong(SongRequest request) {
@@ -70,12 +71,12 @@ public class SongService {
             song.setAlbum(album);
         }
 
-        if (request.fileUrl() != null) {
-            song.setFileUrl(request.fileUrl());
+        if (request.fileName() != null) {
+            song.setFileName(request.fileName());
         }
 
-        if (request.coverUrl() != null) {
-            song.setCoverUrl(request.coverUrl());
+        if (request.coverFileName() != null) {
+            song.setCoverFileName(request.coverFileName());
         }
 
         if (request.genresIds() != null) {
@@ -119,8 +120,8 @@ public class SongService {
         song.setTitle(request.title());
         song.setArtist(artist);
         song.setAlbum(album);
-        song.setFileUrl(request.fileUrl());
-        song.setCoverUrl(request.coverUrl());
+        song.setFileName(request.fileName());
+        song.setCoverFileName(request.coverFileName());
         song.setGenres(genres);
 
         return song;
@@ -132,8 +133,8 @@ public class SongService {
                 song.getTitle(),
                 song.getArtist().getNickname(),
                 song.getAlbum() != null ? song.getAlbum().getId() : null,
-                song.getFileUrl(),
-                song.getCoverUrl(),
+                song.getFileName() != null ? fileService.getSongPresignedUrl(song.getFileName()) : null,
+                song.getCoverFileName() != null ? fileService.getImagePresignedUrl(song.getCoverFileName()) : null,
                 song.getGenres().stream()
                         .map(Genre::getName)
                         .toList()

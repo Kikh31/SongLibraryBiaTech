@@ -17,6 +17,6 @@ public record UserRequest(
         @Size(min = 6, max = 40)
         String password,
 
-        String profilePictureUrl
+        String profilePictureFileName
 ) {}
 

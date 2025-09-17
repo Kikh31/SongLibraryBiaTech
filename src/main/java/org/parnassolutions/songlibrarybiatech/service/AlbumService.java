@@ -24,6 +24,7 @@ public class AlbumService {
     private final ArtistRepository artistRepository;
     private final SongService songService;
     private final SongRepository songRepository;
+    private final FileService fileService;
 
     @Transactional
     public AlbumResponse createAlbum(AlbumRequest request) {
@@ -66,8 +67,8 @@ public class AlbumService {
             album.setReleaseYear(request.releaseYear());
         }
 
-        if (request.coverUrl() != null) {
-            album.setCoverUrl(request.coverUrl());
+        if (request.coverFileName() != null) {
+            album.setCoverFileName(request.coverFileName());
         }
 
         Album albumUpd = albumRepository.save(album);
@@ -125,7 +126,7 @@ public class AlbumService {
         album.setTitle(request.title());
         album.setArtist(artist);
         album.setReleaseYear(request.releaseYear());
-        album.setCoverUrl(request.coverUrl());
+        album.setCoverFileName(request.coverFileName());
 
         return album;
     }
@@ -136,7 +137,7 @@ public class AlbumService {
                 album.getTitle(),
                 album.getArtist().getNickname(),
                 album.getReleaseYear(),
-                album.getCoverUrl(),
+                album.getCoverFileName() != null ? fileService.getImagePresignedUrl(album.getCoverFileName()) : null,
                 album.getSongs().stream()
                         .map(songService::mapSongEntityToResponse)
                         .toList()
