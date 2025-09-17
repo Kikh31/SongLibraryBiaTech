@@ -18,6 +18,7 @@ import org.parnassolutions.songlibrarybiatech.repository.AlbumRepository;
 import org.parnassolutions.songlibrarybiatech.repository.ArtistRepository;
 import org.parnassolutions.songlibrarybiatech.repository.SongRepository;
 import org.parnassolutions.songlibrarybiatech.service.AlbumService;
+import org.parnassolutions.songlibrarybiatech.service.FileService;
 import org.parnassolutions.songlibrarybiatech.service.SongService;
 
 import java.util.ArrayList;
@@ -49,6 +50,9 @@ class AlbumServiceTest {
     @Mock
     private SongService songService;
 
+    @Mock
+    private FileService fileService;
+
     @InjectMocks
     private AlbumService albumService;
 
@@ -56,8 +60,9 @@ class AlbumServiceTest {
     void createAlbum_withValidRequest_returnsAlbumResponse() {
         Artist artist = new Artist(ARTIST_ID, "artistNickname", null, null);
 
-        AlbumRequest albumRequest = new AlbumRequest("albumTitle", ARTIST_ID, 2000, "coverUrl");
+        AlbumRequest albumRequest = new AlbumRequest("albumTitle", ARTIST_ID, 2000, "coverFileName");
 
+        when(fileService.getImagePresignedUrl(any(String.class))).thenReturn("coverUrl");
         when(artistRepository.findById(ARTIST_ID)).thenReturn(Optional.of(artist));
         when(albumRepository.save(any(Album.class))).thenAnswer(args ->
         {
@@ -90,6 +95,7 @@ class AlbumServiceTest {
         Artist artist = new Artist(ARTIST_ID, "artistNickname", null, null);
         Album album = new Album(ALBUM_ID, "albumTitle", artist, 2000, "coverUrl", List.of());
 
+        when(fileService.getImagePresignedUrl(any(String.class))).thenReturn("coverUrl");
         when(albumRepository.findById(ALBUM_ID)).thenReturn(Optional.of(album));
 
         AlbumResponse response = albumService.getAlbumById(album.getId());
@@ -111,11 +117,12 @@ class AlbumServiceTest {
     @Test
     void getAllAlbums_withExistingSongs_returnsAlbumResponses() {
         Artist artist1 = new Artist(ARTIST_ID, "artistNickname", null, null);
-        Album album1 = new Album(ALBUM_ID, "albumTitle", artist1, 2000, "coverUrl", List.of());
+        Album album1 = new Album(ALBUM_ID, "albumTitle", artist1, 2000, "coverFileName", List.of());
 
         Artist artist2 = new Artist(ARTIST_ID_NEXT, "artistNickname", null, null);
-        Album album2 = new Album(ALBUM_ID_NEXT, "albumTitle", artist2, 2000, "coverUrl", List.of());
+        Album album2 = new Album(ALBUM_ID_NEXT, "albumTitle", artist2, 2000, "coverFileName", List.of());
 
+        when(fileService.getImagePresignedUrl(any(String.class))).thenReturn("coverUrl");
         when(albumRepository.findAll()).thenReturn(List.of(album1, album2));
 
         List<AlbumResponse> responses = albumService.getAllAlbums();
@@ -138,8 +145,9 @@ class AlbumServiceTest {
         Album oldAlbum = new Album(ALBUM_ID, "oldAlbumTitle", oldArtist, 2000, "oldCoverUrl", List.of());
 
         Artist newArtist = new Artist(ARTIST_ID_NEXT, "newArtistNickname", null, null);
-        AlbumUpdateRequest albumRequest = new AlbumUpdateRequest("newTitle", ARTIST_ID_NEXT, 2001, "newCoverUrl");
+        AlbumUpdateRequest albumRequest = new AlbumUpdateRequest("newTitle", ARTIST_ID_NEXT, 2001, "newCoverFileName");
 
+        when(fileService.getImagePresignedUrl("newCoverFileName")).thenReturn("newCoverUrl");
         when(albumRepository.findById(ALBUM_ID)).thenReturn(Optional.of(oldAlbum));
         when(artistRepository.findById(ARTIST_ID_NEXT)).thenReturn(Optional.of(newArtist));
         when(albumRepository.save(any(Album.class))).thenAnswer(args -> args.getArgument(0));

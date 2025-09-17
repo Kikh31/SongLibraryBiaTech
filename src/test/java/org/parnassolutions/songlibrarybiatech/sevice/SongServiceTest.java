@@ -17,6 +17,7 @@ import org.parnassolutions.songlibrarybiatech.repository.AlbumRepository;
 import org.parnassolutions.songlibrarybiatech.repository.ArtistRepository;
 import org.parnassolutions.songlibrarybiatech.repository.GenreRepository;
 import org.parnassolutions.songlibrarybiatech.repository.SongRepository;
+import org.parnassolutions.songlibrarybiatech.service.FileService;
 import org.parnassolutions.songlibrarybiatech.service.SongService;
 
 import java.util.List;
@@ -50,6 +51,9 @@ class SongServiceTest {
     @Mock
     private GenreRepository genreRepository;
 
+    @Mock
+    private FileService fileService;
+
     @InjectMocks
     private SongService songService;
 
@@ -59,8 +63,10 @@ class SongServiceTest {
         Album album = new Album(ALBUM_ID, "albumTitle", artist, 2000, "coverUrl", null);
         Genre genre = new Genre(GENRE_ID, "Rock", null);
 
-        SongRequest songRequest = new SongRequest("title", ARTIST_ID, ALBUM_ID, "fileUrl", "coverUrl", List.of(GENRE_ID));
+        SongRequest songRequest = new SongRequest("title", ARTIST_ID, ALBUM_ID, "fileName", "coverFileName", List.of(GENRE_ID));
 
+        when(fileService.getSongPresignedUrl("fileName")).thenReturn("fileUrl");
+        when(fileService.getImagePresignedUrl("coverFileName")).thenReturn("coverUrl");
         when(artistRepository.findById(ARTIST_ID)).thenReturn(Optional.of(artist));
         when(albumRepository.findById(ALBUM_ID)).thenReturn(Optional.of(album));
         when(genreRepository.findAllById(List.of(GENRE_ID))).thenReturn(List.of(genre));
@@ -72,7 +78,6 @@ class SongServiceTest {
         });
 
         SongResponse response = songService.createSong(songRequest);
-
 
         verify(songRepository).save(any(Song.class));
         assertEquals(SONG_ID, response.id());
@@ -118,10 +123,12 @@ class SongServiceTest {
     @Test
     void getSongById_withExistingId_returnsSongResponse() {
         Artist artist = new Artist(ARTIST_ID, "artistNickname", null, null);
-        Album album = new Album(ALBUM_ID, "albumTitle", artist, 2000, "coverUrl", null);
+        Album album = new Album(ALBUM_ID, "albumTitle", artist, 2000, "coverFileName", null);
         Genre genre = new Genre(GENRE_ID, "Rock", null);
-        Song song = new Song(SONG_ID, "title", artist, album, "fileUrl", "coverUrl", List.of(genre), null);
+        Song song = new Song(SONG_ID, "title", artist, album, "fileName", "coverFileName", List.of(genre), null);
 
+        when(fileService.getSongPresignedUrl("fileName")).thenReturn("fileUrl");
+        when(fileService.getImagePresignedUrl("coverFileName")).thenReturn("coverUrl");
         when(songRepository.findById(SONG_ID)).thenReturn(Optional.of(song));
 
         SongResponse response = songService.getSongById(song.getId());
@@ -145,15 +152,17 @@ class SongServiceTest {
     @Test
     void getAllSongs_withExistingSongs_returnsSongResponses() {
         Artist artist1 = new Artist(ARTIST_ID, "artistNickname", null, null);
-        Album album1 = new Album(ALBUM_ID, "albumTitle", artist1, 2000, "coverUrl", null);
+        Album album1 = new Album(ALBUM_ID, "albumTitle", artist1, 2000, "coverFileName", null);
         Genre genre1 = new Genre(GENRE_ID, "Rock", null);
-        Song song1 = new Song(SONG_ID, "title", artist1, album1, "fileUrl", "coverUrl", List.of(genre1), null);
+        Song song1 = new Song(SONG_ID, "title", artist1, album1, "fileName", "coverFileName", List.of(genre1), null);
 
         Artist artist2 = new Artist(ARTIST_ID_NEXT, "artistNickname", null, null);
-        Album album2 = new Album(ALBUM_ID_NEXT, "albumTitle", artist2, 2000, "coverUrl", null);
+        Album album2 = new Album(ALBUM_ID_NEXT, "albumTitle", artist2, 2000, "coverFileName", null);
         Genre genre2 = new Genre(GENRE_ID_NEXT, "Rock", null);
-        Song song2 = new Song(SONG_ID_NEXT, "title", artist2, album2, "fileUrl", "coverUrl", List.of(genre2), null);
+        Song song2 = new Song(SONG_ID_NEXT, "title", artist2, album2, "fileName", "coverFileName", List.of(genre2), null);
 
+        when(fileService.getSongPresignedUrl("fileName")).thenReturn("fileUrl");
+        when(fileService.getImagePresignedUrl("coverFileName")).thenReturn("coverUrl");
         when(songRepository.findAll()).thenReturn(List.of(song1, song2));
 
         List<SongResponse> responses = songService.getAllSongs();
@@ -178,10 +187,12 @@ class SongServiceTest {
         Song oldSong = new Song(SONG_ID, "title", oldArtist, oldAlbum, "fileUrl", "coverUrl", List.of(oldGenre), null);
 
         Artist newArtist = new Artist(ARTIST_ID_NEXT, "newArtistNickname", null, null);
-        Album newAlbum = new Album(ALBUM_ID_NEXT, "newAlbumTitle", newArtist, 2000, "coverUrl", null);
+        Album newAlbum = new Album(ALBUM_ID_NEXT, "newAlbumTitle", newArtist, 2000, "coverFileName", null);
         Genre newGenre = new Genre(GENRE_ID_NEXT, "Pop", null);
-        SongUpdateRequest songRequest = new SongUpdateRequest("newTitle", ARTIST_ID_NEXT, ALBUM_ID_NEXT, "newFileUrl", "newCoverUrl", List.of(GENRE_ID_NEXT));
+        SongUpdateRequest songRequest = new SongUpdateRequest("newTitle", ARTIST_ID_NEXT, ALBUM_ID_NEXT, "newFileName", "newCoverFileName", List.of(GENRE_ID_NEXT));
 
+        when(fileService.getSongPresignedUrl("newFileName")).thenReturn("newFileUrl");
+        when(fileService.getImagePresignedUrl("newCoverFileName")).thenReturn("newCoverUrl");
         when(songRepository.findById(SONG_ID)).thenReturn(Optional.of(oldSong));
         when(artistRepository.findById(ARTIST_ID_NEXT)).thenReturn(Optional.of(newArtist));
         when(albumRepository.findById(ALBUM_ID_NEXT)).thenReturn(Optional.of(newAlbum));

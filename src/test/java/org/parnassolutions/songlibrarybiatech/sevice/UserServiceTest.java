@@ -11,6 +11,7 @@ import org.parnassolutions.songlibrarybiatech.dto.request.UserUpdateRequest;
 import org.parnassolutions.songlibrarybiatech.dto.response.UserResponse;
 import org.parnassolutions.songlibrarybiatech.entity.User;
 import org.parnassolutions.songlibrarybiatech.repository.UserRepository;
+import org.parnassolutions.songlibrarybiatech.service.FileService;
 import org.parnassolutions.songlibrarybiatech.service.PlaylistService;
 import org.parnassolutions.songlibrarybiatech.service.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,13 +38,17 @@ class UserServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private FileService fileService;
+
     @InjectMocks
     private UserService userService;
 
     @Test
     void createUser_withValidRequest_returnsUserResponse() {
-        UserRequest userRequest = new UserRequest("userEmail", "userName", "userPassword", "userPictureUrl");
+        UserRequest userRequest = new UserRequest("userEmail", "userName", "userPassword", "userPictureFileName");
 
+        when(fileService.getImagePresignedUrl(any(String.class))).thenReturn("userPictureUrl");
         when(passwordEncoder.encode(any(String.class))).thenReturn("passwordHash");
         when(userRepository.save(any(User.class))).thenAnswer(args -> {
             User u = args.getArgument(0);
@@ -64,8 +69,9 @@ class UserServiceTest {
 
     @Test
     void getUserById_withExistingId_returnsUserResponse() {
-        User user = new User(USER_ID, "userEmail", "userName", "userPassword", "userPictureUrl", List.of());
+        User user = new User(USER_ID, "userEmail", "userName", "userPassword", "userPictureFileName", List.of());
 
+        when(fileService.getImagePresignedUrl(any(String.class))).thenReturn("userPictureUrl");
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
 
         UserResponse response = userService.getUserById(USER_ID);
@@ -85,9 +91,10 @@ class UserServiceTest {
 
     @Test
     void getAllUsers_withExistingUsers_returnsUserResponses() {
-        User user1 = new User(1L, "userEmail1", "userName1", "userPassword1", "userPictureUrl1", List.of());
-        User user2 = new User(2L, "userEmail2", "userName2", "userPassword2", "userPictureUrl2", List.of());
+        User user1 = new User(1L, "userEmail1", "userName1", "userPassword1", "userPictureFileName1", List.of());
+        User user2 = new User(2L, "userEmail2", "userName2", "userPassword2", "userPictureFileName2", List.of());
 
+        when(fileService.getImagePresignedUrl(any(String.class))).thenReturn("userPictureUrl");
         when(userRepository.findAll()).thenReturn(List.of(user1, user2));
 
         List<UserResponse> responses = userService.getAllUsers();
@@ -106,10 +113,11 @@ class UserServiceTest {
 
     @Test
     void updateUser_withValidRequest_returnsUpdatedUserResponse() {
-        User oldUser = new User(USER_ID, "oldUserEmail", "oldUserName", "oldUserPassword", "oldUserPictureUrl", List.of());
-        UserUpdateRequest userRequest = new UserUpdateRequest("newUserEmail", "newUserName", "newUserPassword", "newUserPictureUrl");
+        User oldUser = new User(USER_ID, "oldUserEmail", "oldUserName", "oldUserPassword", "oldUserPictureFileName", List.of());
+        UserUpdateRequest userRequest = new UserUpdateRequest("newUserEmail", "newUserName", "newUserPassword", "newUserPictureFileName");
 
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(oldUser));
+        when(fileService.getImagePresignedUrl(any(String.class))).thenReturn("newUserPictureUrl");
         when(passwordEncoder.encode(any(String.class))).thenReturn("newPasswordHash");
         when(userRepository.save(any(User.class))).thenAnswer(args -> args.getArgument(0));
 
